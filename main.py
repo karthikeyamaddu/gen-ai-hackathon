@@ -22,15 +22,26 @@ print("Available microphone devices:")
 for index, name in enumerate(sr.Microphone.list_microphone_names()):
     print(f"{index}: {name}")
 
-# Select the microphone device index
-device_index = 1
+# Select the microphone device index (try different ones if needed)
+# Good options from your list: 1, 7, 14, 19, or 21
+device_index = 1  # Start with Microphone (Realtek(R) Audio)
 
 # Use the selected microphone as the audio source
-with sr.Microphone(device_index=device_index) as source:
-    print("Please say something:")
-    recognizer.adjust_for_ambient_noise(source, duration=2)
-    print("Listening...")
-    audio_data = recognizer.listen(source, timeout=2, phrase_time_limit=10)
+try:
+    with sr.Microphone(device_index=device_index) as source:
+        print("Please say something:")
+        print("Adjusting for ambient noise... Please wait.")
+        recognizer.adjust_for_ambient_noise(source, duration=3)
+        print("Listening... (speak now)")
+        # Increased timeout and phrase limit for better detection
+        audio_data = recognizer.listen(source, timeout=10, phrase_time_limit=15)
+except sr.WaitTimeoutError:
+    print("No speech detected. Please try again and speak louder or closer to the microphone.")
+    print("You might also try a different microphone device index (1, 7, 14, 19, or 21)")
+    exit()
+except Exception as e:
+    print(f"Error with microphone: {e}")
+    exit()
 
 # Recognize speech using Google Speech Recognition
 try:
@@ -43,7 +54,7 @@ except sr.RequestError as e:
     print(f"Could not request results from Google Speech Recognition service; {e}")
 
 # Model to be used
-model = genai.GenerativeModel("gemini-pro")
+model = genai.GenerativeModel("gemini-1.5-flash")
 chat = model.start_chat(history=[])
 
 # Function to get response from the generative model and play it
